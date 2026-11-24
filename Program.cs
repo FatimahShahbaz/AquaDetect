@@ -2,6 +2,8 @@
 using AquaDetect.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using AquaDetect.Interfaces;
+using AquaDetect.Repositories;
 
 namespace AquaDetect
 {
@@ -28,6 +30,9 @@ namespace AquaDetect
 
             // MVC
             builder.Services.AddControllersWithViews();
+            builder.Services.AddScoped<IReportRepository, ReportRepository>();
+            builder.Services.AddScoped<IUserRepository, UserRepository>();
+            builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 
             var app = builder.Build();
             // Create default roles

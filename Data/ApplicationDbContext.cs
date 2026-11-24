@@ -11,6 +11,7 @@ namespace AquaDetect.Data
         {
         }
         public DbSet<Report> Reports { get; set; }
+        public DbSet<Notification> Notifications { get; set; }
 
     }
 }

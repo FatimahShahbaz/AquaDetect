@@ -99,6 +99,38 @@ public class RegisterModel : PageModel
         [Display(Name = "Confirm password")]
         [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
         public string? ConfirmPassword { get; set; }
+
+
+        [Required]
+        [StringLength(50)]
+        [Display(Name = "First name")]
+        public string FirstName { get; set; } = default!;
+
+        [Required]
+        [StringLength(50)]
+        [Display(Name = "Last name")]
+        public string LastName { get; set; } = default!;
+
+        [Required]
+        [StringLength(30)]
+        [Display(Name = "Username")]
+        public string UserName { get; set; } = default!;
+
+        [Required]
+        [Phone]
+        [Display(Name = "Phone number")]
+        public string PhoneNumber { get; set; } = default!;
+
+        [Required]
+        [DataType(DataType.Date)]
+        [Display(Name = "Date of birth")]
+        public DateTime DateOfBirth { get; set; }
+
+        [Required]
+        [StringLength(100)]
+        [Display(Name = "City")]
+        public string City { get; set; } = default!;
+
     }
 
 
@@ -114,11 +146,20 @@ public class RegisterModel : PageModel
         ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
         if (ModelState.IsValid)
         {
+
             var user = CreateUser();
 
-            await _userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
+            user.FirstName = Input.FirstName;
+            user.LastName = Input.LastName;
+            user.PhoneNumber = Input.PhoneNumber;
+            user.DateOfBirth = Input.DateOfBirth;
+            user.City = Input.City;
+
+            await _userStore.SetUserNameAsync(user, Input.UserName, CancellationToken.None);
             await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
+
             var result = await _userManager.CreateAsync(user, Input.Password);
+
 
             if (result.Succeeded)
             {

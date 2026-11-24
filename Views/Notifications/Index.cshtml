@@ -1,0 +1,93 @@
+﻿@model AquaDetect.ViewModels.NotificationViewModel
+
+@{
+    ViewData["Title"] = "Notifications";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Notifications</h2>
+
+        <span class="badge bg-primary">
+            @Model.UnreadCount Unread
+        </span>
+    </div>
+
+    @if (!Model.Notifications.Any())
+    {
+        <div class="alert alert-light border text-center">
+            You don't have any notifications yet.
+        </div>
+    }
+    else
+    {
+        @foreach (var notification in Model.Notifications)
+        {
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-start">
+
+                        <div>
+                            <p class="mb-1">
+                                @notification.Message
+                            </p>
+
+                            <small class="text-muted">
+                                @notification.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")
+                            </small>
+                        </div>
+
+                        @if (!notification.IsRead)
+                        {
+                            <span class="badge bg-success">New</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Read</span>
+                        }
+
+                    </div>
+
+                    <div class="d-flex gap-2 mt-3">
+
+                        @if (!notification.IsRead)
+                        {
+                            <form asp-action="MarkAsRead"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="id"
+                                       value="@notification.Id" />
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-primary">
+                                    Mark as Read
+                                </button>
+
+                            </form>
+                        }
+
+                        <form asp-action="Delete"
+                              method="post">
+
+                            <input type="hidden"
+                                   name="id"
+                                   value="@notification.Id" />
+
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-danger">
+                                Delete
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+            </div>
+        }
+    }
+
+</div>

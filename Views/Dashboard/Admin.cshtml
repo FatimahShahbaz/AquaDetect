@@ -1,4 +1,5 @@
 ﻿@model AquaDetect.ViewModels.AdminDashboardViewModel
+
 @{
     ViewData["Title"] = "Admin Dashboard";
 }
@@ -50,15 +51,12 @@
     <div class="card border-0 shadow-sm">
         <div class="card-body">
 
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold mb-0">Highest priority reports</h5>
+            <h5 class="fw-bold mb-3">All reports</h5>
 
-                <a href="#" class="btn btn-outline-secondary btn-sm">
-                    View all reports
-                </a>
-            </div>
+            <div id="statusMessage" class="mb-3"></div>
 
             <div class="table-responsive">
+
                 <table class="table table-hover align-middle">
 
                     <thead>
@@ -68,22 +66,54 @@
                             <th>Severity</th>
                             <th>Duplicates</th>
                             <th>Status</th>
+                            <th>Update Status</th>
                             <th>Age</th>
                         </tr>
                     </thead>
 
                     <tbody>
 
-                      @if (Model.Reports.Any())
+                        @if (Model.Reports.Any())
                         {
                             @foreach (var report in Model.Reports)
                             {
                                 <tr>
+
                                     <td>@report.ReportCode</td>
+
                                     <td>@report.Location</td>
+
                                     <td>@report.Severity</td>
+
                                     <td>@report.DuplicateCount</td>
-                                    <td>@report.Status</td>
+
+                                    <td class="report-status">
+                                        @report.Status
+                                    </td>
+
+                                    <td>
+                                        <select class="form-select form-select-sm status-select"
+                                                data-report-id="@report.Id"
+                                                data-original-status="@report.Status">
+
+                                            <option value="Pending"
+                                                    selected="@(report.Status == "Pending")">
+                                                Pending
+                                            </option>
+
+                                            <option value="In Progress"
+                                                    selected="@(report.Status == "In Progress")">
+                                                In Progress
+                                            </option>
+
+                                            <option value="Resolved"
+                                                    selected="@(report.Status == "Resolved")">
+                                                Resolved
+                                            </option>
+
+                                        </select>
+                                    </td>
+
                                     <td>
                                         @{
                                             var age = DateTime.Now - report.CreatedAt;
@@ -98,23 +128,114 @@
                                             @($"{(int)age.TotalHours} h")
                                         }
                                     </td>
+
                                 </tr>
                             }
                         }
                         else
                         {
                             <tr>
-                                <td colspan="6" class="text-center text-muted">
+                                <td colspan="7" class="text-center text-muted">
                                     No reports available.
                                 </td>
                             </tr>
                         }
+
                     </tbody>
 
                 </table>
+
             </div>
 
         </div>
     </div>
 
 </main>
+
+<form id="antiForgeryForm" method="post">
+    @Html.AntiForgeryToken()
+</form>
+
+@section Scripts {
+
+    <script>
+
+        $(document).ready(function () {
+
+            $(".status-select").change(function () {
+
+                var select = $(this);
+
+                var reportId = select.data("report-id");
+                var newStatus = select.val();
+                var originalStatus = select.data("original-status");
+
+                var token = $('input[name="__RequestVerificationToken"]').val();
+
+                select.prop("disabled", true);
+
+                $.ajax({
+
+                    url: '@Url.Action("UpdateStatus", "Dashboard")',
+
+                    type: 'POST',
+
+                    data: {
+                        id: reportId,
+                        status: newStatus
+                    },
+
+                    headers: {
+                        RequestVerificationToken: token
+                    },
+
+                    success: function (response) {
+
+                        if (response.success) {
+
+                            select.closest("tr")
+                                .find(".report-status")
+                                .text(response.status);
+
+                            select.data("original-status", newStatus);
+
+                            $("#statusMessage").html(
+                                '<div class="alert alert-success">' +
+                                response.message +
+                                '</div>'
+                            );
+
+                        }
+
+                    },
+
+                    error: function (xhr) {
+
+                        select.val(originalStatus);
+
+                        var errorMessage = xhr.responseJSON?.message
+                            || "Unable to update report status.";
+
+                        $("#statusMessage").html(
+                            '<div class="alert alert-danger">' +
+                            errorMessage +
+                            '</div>'
+                        );
+
+                    },
+
+                    complete: function () {
+
+                        select.prop("disabled", false);
+
+                    }
+
+                });
+
+            });
+
+        });
+
+    </script>
+
+}
