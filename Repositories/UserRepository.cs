@@ -1,37 +1,18 @@
 ﻿
-using AquaDetect.Data;
 using AquaDetect.Interfaces;
-using Dapper;
-using Microsoft.Data.SqlClient;
+using AquaDetect.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace AquaDetect.Repositories
 {
-    public class UserRepository : IUserRepository
+    public class UserRepository : Repository<ApplicationUser>, IUserRepository
     {
-        private readonly string _connectionString;
+        private readonly ApplicationDbContext _context;
 
-        public UserRepository(IConfiguration configuration)
+        public UserRepository(ApplicationDbContext context)
+            : base(context)
         {
-            _connectionString = configuration.GetConnectionString("DefaultConnection")!;
-        }
-
-        public async Task<ApplicationUser?> GetByIdAsync(string id)
-        {
-            using var connection = new SqlConnection(_connectionString);
-
-            string sql = "SELECT * FROM AspNetUsers WHERE Id = @Id";
-
-            return await connection.QueryFirstOrDefaultAsync<ApplicationUser>(
-                sql, new { Id = id });
-        }
-
-        public async Task<IEnumerable<ApplicationUser>> GetAllAsync()
-        {
-            using var connection = new SqlConnection(_connectionString);
-
-            string sql = "SELECT * FROM AspNetUsers";
-
-            return await connection.QueryAsync<ApplicationUser>(sql);
+            _context = context;
         }
     }
 }

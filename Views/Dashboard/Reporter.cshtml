@@ -1,129 +1,203 @@
 ﻿@model AquaDetect.ViewModels.ReporterDashboardViewModel
 
 @{
-	ViewData["Title"] = "Reporter Dashboard";
+    ViewData["Title"] = "Reporter Dashboard";
+    var selectedStatus = ViewBag.SelectedStatus as string ?? "All";
 }
 
 <main class="container-fluid p-4">
 
-	<div class="d-flex justify-content-between align-items-center mb-4">
-		<h2 class="fw-bold">
-			Welcome, @User.Identity?.Name
-		</h2>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">
+            Welcome, @User.Identity?.Name
+        </h2>
 
-		<a asp-controller="Reports"
-		   asp-action="Create"
-		   class="btn btn-success">
-			Report a new leak
-		</a>
-	</div>
+        <a asp-controller="Reports"
+           asp-action="Create"
+           class="btn btn-success">
+            Report a new leak
+        </a>
+    </div>
 
-	@if (TempData["Success"] != null)
-	{
-		<div class="alert alert-success">
-			@TempData["Success"]
-		</div>
-	}
+    <div id="liveNotification"></div>
 
-	<div class="row g-3 mb-4">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
 
-		<div class="col-6 col-lg-3">
-			<div class="card border-0 shadow-sm">
-				<div class="card-body">
-					<p class="text-secondary mb-1">Total reports</p>
-					<h2 class="fw-bold">@Model.TotalReports</h2>
-				</div>
-			</div>
-		</div>
+    <div class="row g-3 mb-4">
 
-		<div class="col-6 col-lg-3">
-			<div class="card border-0 shadow-sm">
-				<div class="card-body">
-					<p class="text-secondary mb-1">Pending</p>
-					<h2 class="fw-bold">@Model.PendingReports</h2>
-				</div>
-			</div>
-		</div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <p class="text-secondary mb-1">Total reports</p>
+                    <h2 class="fw-bold">@Model.TotalReports</h2>
+                </div>
+            </div>
+        </div>
 
-		<div class="col-6 col-lg-3">
-			<div class="card border-0 shadow-sm">
-				<div class="card-body">
-					<p class="text-secondary mb-1">In progress</p>
-					<h2 class="fw-bold">@Model.InProgressReports</h2>
-				</div>
-			</div>
-		</div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <p class="text-secondary mb-1">Pending</p>
+                    <h2 class="fw-bold">@Model.PendingReports</h2>
+                </div>
+            </div>
+        </div>
 
-		<div class="col-6 col-lg-3">
-			<div class="card border-0 shadow-sm">
-				<div class="card-body">
-					<p class="text-secondary mb-1">Resolved</p>
-					<h2 class="fw-bold">@Model.ResolvedReports</h2>
-				</div>
-			</div>
-		</div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <p class="text-secondary mb-1">In progress</p>
+                    <h2 class="fw-bold">@Model.InProgressReports</h2>
+                </div>
+            </div>
+        </div>
 
-	</div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <p class="text-secondary mb-1">Resolved</p>
+                    <h2 class="fw-bold">@Model.ResolvedReports</h2>
+                </div>
+            </div>
+        </div>
 
-	<div class="card border-0 shadow-sm">
-		<div class="card-body">
+    </div>
 
-			<h5 class="fw-bold mb-3">Your recent reports</h5>
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
 
-			<div class="table-responsive">
-				<table class="table table-hover align-middle">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
 
-					<thead>
-						<tr>
-							<th>ID</th>
-							<th>Description</th>
-							<th>Severity</th>
-							<th>Status</th>
-							<th>Date</th>
-						</tr>
-					</thead>
+                <h5 class="fw-bold mb-0">Your recent reports</h5>
 
-					<tbody>
-						@if (Model.Reports.Any())
-						{
-							@foreach (var report in Model.Reports)
-							{
-								<tr>
-									<td>@report.ReportCode</td>
-									<td>@report.Description</td>
-									<td>@report.Severity</td>
-									<td>
-										@if (report.Status == "Resolved")
-										{
-											<span class="badge bg-success">Resolved</span>
-										}
-										else if (report.Status == "In Progress")
-										{
-											<span class="badge bg-info text-dark">In progress</span>
-										}
-										else
-										{
-											<span class="badge bg-secondary">@report.Status</span>
-										}
-									</td>
-									<td>@report.CreatedAt.ToString("dd MMM")</td>
-								</tr>
-							}
-						}
-						else
-						{
-							<tr>
-								<td colspan="5" class="text-center text-muted">
-									You haven't submitted any reports yet.
-								</td>
-							</tr>
-						}
-					</tbody>
+                <form asp-controller="Dashboard"
+                      asp-action="Reporter"
+                      method="get">
 
-				</table>
-			</div>
+                    <select name="status"
+                            class="form-select"
+                            onchange="this.form.submit()">
 
-		</div>
-	</div>
+                        <option value="All" selected="@(selectedStatus == "All")">
+                            All Reports
+                        </option>
+
+                        <option value="Pending" selected="@(selectedStatus == "Pending")">
+                            Pending
+                        </option>
+
+                        <option value="In Progress" selected="@(selectedStatus == "In Progress")">
+                            In Progress
+                        </option>
+
+                        <option value="Resolved" selected="@(selectedStatus == "Resolved")">
+                            Resolved
+                        </option>
+
+                    </select>
+                </form>
+
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Description</th>
+                            <th>Severity</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model.Reports.Any())
+                        {
+                            @foreach (var report in Model.Reports)
+                            {
+                                <tr>
+                                    <td>@report.ReportCode</td>
+                                    <td>@report.Description</td>
+                                    <td>@report.Severity</td>
+                                    <td>
+                                        @if (report.Status == "Resolved")
+                                        {
+                                            <span class="badge bg-success">Resolved</span>
+                                        }
+                                        else if (report.Status == "In Progress")
+                                        {
+                                            <span class="badge bg-info text-dark">In progress</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">@report.Status</span>
+                                        }
+                                    </td>
+                                    <td>@report.CreatedAt.ToString("dd MMM")</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">
+                                    @if (Model.TotalReports == 0)
+                                    {
+                                        <span>You haven't submitted any reports yet.</span>
+                                    }
+                                    else
+                                    {
+                                        <span>No reports found with this status.</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
 
 </main>
+
+<script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@9.0.19/dist/browser/signalr.min.js"></script>
+<script>
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/notificationHub")
+        .withAutomaticReconnect()
+        .build();
+
+    connection.on("ReceiveNotification", function (message) {
+
+        const notificationArea = document.getElementById("liveNotification");
+
+        const alert = document.createElement("div");
+        alert.className = "alert alert-info alert-dismissible fade show";
+        alert.textContent = message;
+
+        const closeButton = document.createElement("button");
+        closeButton.type = "button";
+        closeButton.className = "btn-close";
+        closeButton.setAttribute("data-bs-dismiss", "alert");
+
+        alert.appendChild(closeButton);
+        notificationArea.appendChild(alert);
+    });
+
+    connection.start()
+        .then(function () {
+            console.log("SignalR connected successfully!");
+        })
+        .catch(function (error) {
+            console.error("SignalR connection failed:", error);
+        });
+</script>

@@ -1,8 +1,9 @@
-﻿using AquaDetect.Models;
+﻿
+using AquaDetect.Models;
 
 namespace AquaDetect.Interfaces
 {
-    public interface INotificationRepository
+    public interface INotificationRepository : IRepository<Notification>
     {
         Task<IEnumerable<Notification>> GetByUserIdAsync(string userId);
 

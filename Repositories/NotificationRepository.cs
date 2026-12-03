@@ -1,76 +1,61 @@
 ﻿
 using AquaDetect.Interfaces;
 using AquaDetect.Models;
-using Dapper;
-using Microsoft.Data.SqlClient;
+using AquaDetect.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace AquaDetect.Repositories
 {
-    public class NotificationRepository : INotificationRepository
+    public class NotificationRepository : Repository<Notification>, INotificationRepository
     {
-        private readonly string _connectionString;
+        private readonly ApplicationDbContext _context;
 
-        public NotificationRepository(IConfiguration configuration)
+        public NotificationRepository(ApplicationDbContext context)
+            : base(context)
         {
-            _connectionString = configuration.GetConnectionString("DefaultConnection")!;
+            _context = context;
         }
 
         public async Task<IEnumerable<Notification>> GetByUserIdAsync(string userId)
         {
-            using var connection = new SqlConnection(_connectionString);
-
-            string sql = @"
-                SELECT *
-                FROM Notifications
-                WHERE UserId = @UserId
-                ORDER BY CreatedAt DESC";
-
-            return await connection.QueryAsync<Notification>(
-                sql, new { UserId = userId });
+            return await _context.Notifications
+                .Where(n => n.UserId == userId)
+                .OrderByDescending(n => n.CreatedAt)
+                .ToListAsync();
         }
 
         public async Task<int> AddAsync(Notification notification)
         {
-            using var connection = new SqlConnection(_connectionString);
+            await _context.Notifications.AddAsync(notification);
+            await _context.SaveChangesAsync();
 
-            string sql = @"
-                INSERT INTO Notifications
-                (UserId, Message, ReportId, IsRead, CreatedAt)
-                VALUES
-                (@UserId, @Message, @ReportId, @IsRead, @CreatedAt);
-
-                SELECT CAST(SCOPE_IDENTITY() AS INT);";
-
-            return await connection.ExecuteScalarAsync<int>(sql, notification);
+            return notification.Id;
         }
 
         public async Task<bool> MarkAsReadAsync(int id, string userId)
         {
-            using var connection = new SqlConnection(_connectionString);
+            var notification = await _context.Notifications
+                .FirstOrDefaultAsync(n => n.Id == id && n.UserId == userId);
 
-            string sql = @"
-                UPDATE Notifications
-                SET IsRead = 1
-                WHERE Id = @Id AND UserId = @UserId";
+            if (notification == null)
+                return false;
 
-            int rowsAffected = await connection.ExecuteAsync(
-                sql, new { Id = id, UserId = userId });
+            notification.IsRead = true;
 
-            return rowsAffected > 0;
+            return await _context.SaveChangesAsync() > 0;
         }
 
         public async Task<bool> DeleteAsync(int id, string userId)
         {
-            using var connection = new SqlConnection(_connectionString);
+            var notification = await _context.Notifications
+                .FirstOrDefaultAsync(n => n.Id == id && n.UserId == userId);
 
-            string sql = @"
-                DELETE FROM Notifications
-                WHERE Id = @Id AND UserId = @UserId";
+            if (notification == null)
+                return false;
 
-            int rowsAffected = await connection.ExecuteAsync(
-                sql, new { Id = id, UserId = userId });
+            _context.Notifications.Remove(notification);
 
-            return rowsAffected > 0;
+            return await _context.SaveChangesAsync() > 0;
         }
     }
 }

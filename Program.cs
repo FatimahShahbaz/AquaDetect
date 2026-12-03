@@ -1,5 +1,6 @@
 
 using AquaDetect.Data;
+using AquaDetect.Hubs;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using AquaDetect.Interfaces;
@@ -30,11 +31,27 @@ namespace AquaDetect
 
             // MVC
             builder.Services.AddControllersWithViews();
+
+            // Generic and Specialized Repositories
             builder.Services.AddScoped<IReportRepository, ReportRepository>();
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+            builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+
+            // Sessions
+            builder.Services.AddDistributedMemoryCache();
+
+            builder.Services.AddSession(options =>
+            {
+                options.IdleTimeout = TimeSpan.FromMinutes(1);
+                options.Cookie.HttpOnly = true;
+                options.Cookie.IsEssential = true;
+            });
+            builder.Services.AddSignalR();
+            builder.Services.AddMemoryCache();
 
             var app = builder.Build();
+
             // Create default roles
             using (var scope = app.Services.CreateScope())
             {
@@ -51,6 +68,7 @@ namespace AquaDetect
                     }
                 }
             }
+
             // Configure HTTP request pipeline
             if (app.Environment.IsDevelopment())
             {
@@ -65,6 +83,9 @@ namespace AquaDetect
             app.UseHttpsRedirection();
             app.UseRouting();
 
+            // Sessions
+            app.UseSession();
+
             // Authentication and Authorization
             app.UseAuthentication();
             app.UseAuthorization();
@@ -75,6 +96,8 @@ namespace AquaDetect
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}")
                 .WithStaticAssets();
+
+            app.MapHub<NotificationHub>("/notificationHub");
 
             app.MapRazorPages()
                .WithStaticAssets();
