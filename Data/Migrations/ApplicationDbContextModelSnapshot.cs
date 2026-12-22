@@ -153,9 +153,28 @@ namespace AquaDetect.Data.Migrations
                     b.Property<int>("DuplicateCount")
                         .HasColumnType("int");
 
+                    b.Property<string>("DuplicateReviewStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("float");
+
                     b.Property<string>("Location")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("float");
+
+                    b.Property<int?>("OriginalReportId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PhotoPath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("PotentialDuplicateOfReportId")
+                        .HasColumnType("int");
 
                     b.Property<string>("ReportCode")
                         .IsRequired()

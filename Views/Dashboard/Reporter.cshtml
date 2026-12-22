@@ -3,44 +3,64 @@
 @{
     ViewData["Title"] = "Reporter Dashboard";
     var selectedStatus = ViewBag.SelectedStatus as string ?? "All";
+
+    var originalReportCodes =
+        ViewBag.OriginalReportCodes as Dictionary<int, string>
+        ?? new Dictionary<int, string>();
 }
 
 <main class="container-fluid p-4">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="fw-bold">
-            Welcome, @User.Identity?.Name
-        </h2>
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+                Welcome, @User.Identity?.Name
+            </h2>
+
+            <p class="text-secondary mb-0">
+                Track your submitted water leakage reports.
+            </p>
+        </div>
 
         <a asp-controller="Reports"
            asp-action="Create"
-           class="btn btn-success">
-            Report a new leak
+           class="btn btn-primary">
+            + Report a New Leak
         </a>
+
     </div>
 
+    <!-- Live Notifications -->
     <div id="liveNotification"></div>
 
     @if (TempData["Success"] != null)
     {
-        <div class="alert alert-success">
+        <div class="alert alert-success alert-dismissible fade show">
             @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
         </div>
     }
 
+    <!-- Dashboard Statistics -->
     <div class="row g-3 mb-4">
 
         <div class="col-6 col-lg-3">
-            <div class="card border-0 shadow-sm">
+            <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
-                    <p class="text-secondary mb-1">Total reports</p>
+                    <p class="text-secondary mb-1">Total Reports</p>
                     <h2 class="fw-bold">@Model.TotalReports</h2>
                 </div>
             </div>
         </div>
 
         <div class="col-6 col-lg-3">
-            <div class="card border-0 shadow-sm">
+            <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
                     <p class="text-secondary mb-1">Pending</p>
                     <h2 class="fw-bold">@Model.PendingReports</h2>
@@ -49,32 +69,41 @@
         </div>
 
         <div class="col-6 col-lg-3">
-            <div class="card border-0 shadow-sm">
+            <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
-                    <p class="text-secondary mb-1">In progress</p>
-                    <h2 class="fw-bold">@Model.InProgressReports</h2>
+                    <p class="text-secondary mb-1">In Progress</p>
+                    <h2 class="fw-bold text-info">@Model.InProgressReports</h2>
                 </div>
             </div>
         </div>
 
         <div class="col-6 col-lg-3">
-            <div class="card border-0 shadow-sm">
+            <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
                     <p class="text-secondary mb-1">Resolved</p>
-                    <h2 class="fw-bold">@Model.ResolvedReports</h2>
+                    <h2 class="fw-bold text-success">@Model.ResolvedReports</h2>
                 </div>
             </div>
         </div>
 
     </div>
 
+    <!-- Reports Table -->
     <div class="card border-0 shadow-sm">
+
         <div class="card-body">
 
             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
 
-                <h5 class="fw-bold mb-0">Your recent reports</h5>
+                <div>
+                    <h5 class="fw-bold mb-1">Your Reports</h5>
 
+                    <p class="text-secondary small mb-0">
+                        View the details and progress of your reports.
+                    </p>
+                </div>
+
+                <!-- Status Filter -->
                 <form asp-controller="Dashboard"
                       asp-action="Reporter"
                       method="get">
@@ -83,94 +112,233 @@
                             class="form-select"
                             onchange="this.form.submit()">
 
-                        <option value="All" selected="@(selectedStatus == "All")">
+                        <option value="All"
+                                selected="@(selectedStatus == "All")">
                             All Reports
                         </option>
 
-                        <option value="Pending" selected="@(selectedStatus == "Pending")">
+                        <option value="Pending"
+                                selected="@(selectedStatus == "Pending")">
                             Pending
                         </option>
 
-                        <option value="In Progress" selected="@(selectedStatus == "In Progress")">
+                        <option value="In Progress"
+                                selected="@(selectedStatus == "In Progress")">
                             In Progress
                         </option>
 
-                        <option value="Resolved" selected="@(selectedStatus == "Resolved")">
+                        <option value="Resolved"
+                                selected="@(selectedStatus == "Resolved")">
                             Resolved
                         </option>
 
                     </select>
+
                 </form>
 
             </div>
 
             <div class="table-responsive">
+
                 <table class="table table-hover align-middle">
 
-                    <thead>
+                    <thead class="table-light">
                         <tr>
-                            <th>ID</th>
-                            <th>Description</th>
+                            <th>Report Code</th>
                             <th>Severity</th>
-                            <th>Status</th>
-                            <th>Date</th>
+                            <th>Report Status</th>
+                            <th>Duplicate Review</th>
+                            <th>Date Submitted</th>
+                            <th>Details</th>
                         </tr>
                     </thead>
 
                     <tbody>
+
                         @if (Model.Reports.Any())
                         {
                             @foreach (var report in Model.Reports)
                             {
                                 <tr>
-                                    <td>@report.ReportCode</td>
-                                    <td>@report.Description</td>
-                                    <td>@report.Severity</td>
+
+                                    <!-- Clickable Report Code -->
+                                    <td class="fw-semibold text-nowrap">
+
+                                        <a asp-controller="Dashboard"
+                                           asp-action="Details"
+                                           asp-route-id="@report.Id"
+                                           class="text-primary text-decoration-none">
+                                            @report.ReportCode
+                                        </a>
+
+                                    </td>
+
+                                    <!-- Severity -->
                                     <td>
+                                        @switch (report.Severity)
+                                        {
+                                            case "Critical":
+                                                <span class="badge bg-danger">
+                                                    Critical
+                                                </span>
+                                                break;
+
+                                            case "High":
+                                                <span class="badge bg-warning text-dark">
+                                                    High
+                                                </span>
+                                                break;
+
+                                            case "Medium":
+                                                <span class="badge bg-info text-dark">
+                                                    Medium
+                                                </span>
+                                                break;
+
+                                            default:
+                                                <span class="badge bg-secondary">
+                                                    @report.Severity
+                                                </span>
+                                                break;
+                                        }
+                                    </td>
+
+                                    <!-- Report Status -->
+                                    <td class="text-nowrap">
+
                                         @if (report.Status == "Resolved")
                                         {
-                                            <span class="badge bg-success">Resolved</span>
+                                            <span class="badge bg-success">
+                                                Resolved
+                                            </span>
                                         }
                                         else if (report.Status == "In Progress")
                                         {
-                                            <span class="badge bg-info text-dark">In progress</span>
+                                            <span class="badge bg-info text-dark">
+                                                In Progress
+                                            </span>
                                         }
                                         else
                                         {
-                                            <span class="badge bg-secondary">@report.Status</span>
+                                            <span class="badge bg-secondary">
+                                                @report.Status
+                                            </span>
                                         }
+
                                     </td>
-                                    <td>@report.CreatedAt.ToString("dd MMM")</td>
+
+                                    <!-- Duplicate Review Status -->
+                                    <td>
+
+                                        @if (report.DuplicateReviewStatus == "Confirmed")
+                                        {
+                                            <span class="badge bg-danger">
+                                                Confirmed Duplicate
+                                            </span>
+
+                                            @if (report.OriginalReportId.HasValue &&
+                                                                            originalReportCodes.TryGetValue(
+                                                                            report.OriginalReportId.Value,
+                                                                            out var originalCode))
+                                            {
+                                                <div class="small mt-2">
+                                                    Original Report:
+
+                                                    <strong>
+                                                        @originalCode
+                                                    </strong>
+                                                </div>
+                                            }
+                                        }
+                                        else if (report.DuplicateReviewStatus == "Pending")
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                Awaiting Review
+                                            </span>
+
+                                            <div class="small text-muted mt-1">
+                                                Potential duplicate detected.
+                                            </div>
+                                        }
+                                        else if (report.DuplicateReviewStatus == "Rejected")
+                                        {
+                                            <span class="badge bg-success">
+                                                Not a Duplicate
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">
+                                                -
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <!-- Date -->
+                                    <td class="text-nowrap">
+                                        @report.CreatedAt.ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <!-- Details Button -->
+                                    <td>
+                                        <a asp-controller="Dashboard"
+                                           asp-action="Details"
+                                           asp-route-id="@report.Id"
+                                           class="btn btn-outline-primary btn-sm">
+                                            View
+                                        </a>
+                                    </td>
+
                                 </tr>
                             }
                         }
                         else
                         {
                             <tr>
-                                <td colspan="5" class="text-center text-muted">
+                                <td colspan="6"
+                                    class="text-center text-muted py-4">
+
                                     @if (Model.TotalReports == 0)
                                     {
-                                        <span>You haven't submitted any reports yet.</span>
+                                        <p class="mb-2">
+                                            You haven't submitted any reports yet.
+                                        </p>
+
+                                        <a asp-controller="Reports"
+                                           asp-action="Create"
+                                           class="btn btn-sm btn-primary">
+                                            Submit Your First Report
+                                        </a>
                                     }
                                     else
                                     {
-                                        <span>No reports found with this status.</span>
+                                        <span>
+                                            No reports found with this status.
+                                        </span>
                                     }
+
                                 </td>
                             </tr>
                         }
+
                     </tbody>
 
                 </table>
+
             </div>
 
         </div>
+
     </div>
 
 </main>
 
+<!-- SignalR Client -->
 <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@9.0.19/dist/browser/signalr.min.js"></script>
+
 <script>
+
     const connection = new signalR.HubConnectionBuilder()
         .withUrl("/notificationHub")
         .withAutomaticReconnect()
@@ -191,6 +359,7 @@
 
         alert.appendChild(closeButton);
         notificationArea.appendChild(alert);
+
     });
 
     connection.start()
@@ -200,4 +369,5 @@
         .catch(function (error) {
             console.error("SignalR connection failed:", error);
         });
+
 </script>

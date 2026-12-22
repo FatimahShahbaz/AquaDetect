@@ -25,5 +25,13 @@ namespace AquaDetect.Models
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
         public string UserId { get; set; } = string.Empty;
+        public string? PhotoPath { get; set; }
+        public double? Latitude { get; set; }
+        public double? Longitude { get; set; }
+        public int? PotentialDuplicateOfReportId { get; set; }
+
+        public int? OriginalReportId { get; set; }
+
+        public string DuplicateReviewStatus { get; set; } = "None";
     }
 }

@@ -16,7 +16,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AquaDetect")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c87f5668d8e7c155b27d9d203728a5a607c2c630")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ef7240472ada25653a3064c193501a560f62e3b2")]
 [assembly: System.Reflection.AssemblyProductAttribute("AquaDetect")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AquaDetect")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -1,0 +1,202 @@
+﻿@model AquaDetect.Models.Report
+
+@{
+    ViewData["Title"] = "Report Details";
+    var relatedReport = ViewBag.RelatedReport as AquaDetect.Models.Report;
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-primary">Report Details</h2>
+            <p class="text-muted mb-0">
+                Complete information about this leakage report.
+            </p>
+        </div>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Admin"
+               class="btn btn-outline-primary">
+                Back to Dashboard
+            </a>
+        }
+        else
+        {
+            <a asp-action="Reporter"
+               class="btn btn-outline-primary">
+                Back to My Reports
+            </a>
+        }
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-primary text-light py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">
+                    @Model.ReportCode
+                </h5>
+
+                <span class="badge bg-light text-dark">
+                    @Model.Status
+                </span>
+            </div>
+        </div>
+
+        <div class="card-body p-4">
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <h6 class="text-primary fw-bold">Severity</h6>
+                    <p>@Model.Severity</p>
+                </div>
+
+                <div class="col-md-6">
+                    <h6 class="text-primary fw-bold">Date Reported</h6>
+                    <p>@Model.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")</p>
+                </div>
+
+                <div class="col-12">
+                    <h6 class="text-primary fw-bold">Description</h6>
+                    <p class="mb-0">@Model.Description</p>
+                </div>
+
+                <div class="col-12">
+                    <h6 class="text-primary fw-bold">Full Location</h6>
+                    <p>@Model.Location</p>
+                </div>
+
+                <div class="col-md-6">
+                    <h6 class="text-primary fw-bold">Latitude</h6>
+                    <p>@(Model.Latitude?.ToString() ?? "Not available")</p>
+                </div>
+
+                <div class="col-md-6">
+                    <h6 class="text-primary fw-bold">Longitude</h6>
+                    <p>@(Model.Longitude?.ToString() ?? "Not available")</p>
+                </div>
+
+                <div class="col-12">
+                    <h6 class="text-primary fw-bold">Reported Photo</h6>
+
+                    @if (!string.IsNullOrEmpty(Model.PhotoPath))
+                    {
+                        <img src="@Model.PhotoPath"
+                             alt="Leakage report photo"
+                             class="img-fluid rounded border"
+                             style="max-height:400px;" />
+                    }
+                    else
+                    {
+                        <p class="text-muted">No photo was uploaded.</p>
+                    }
+                </div>
+
+                @if (Model.Latitude.HasValue && Model.Longitude.HasValue)
+                {
+                    <div class="col-12">
+                        <h6 class="text-primary fw-bold">Reported Location on Map</h6>
+
+                        <div class="ratio ratio-16x9 rounded overflow-hidden border">
+                            <iframe src="https://www.openstreetmap.org/export/embed.html?bbox=@(Model.Longitude.Value - 0.005)%2C@(Model.Latitude.Value - 0.005)%2C@(Model.Longitude.Value + 0.005)%2C@(Model.Latitude.Value + 0.005)&layer=mapnik&marker=@Model.Latitude,@Model.Longitude"
+                                    title="Reported leakage location"
+                                    loading="lazy">
+                            </iframe>
+                        </div>
+
+                        <a href="https://www.openstreetmap.org/?mlat=@Model.Latitude&mlon=@Model.Longitude#map=17/@Model.Latitude/@Model.Longitude"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="btn btn-outline-primary btn-sm mt-2">
+                            Open in OpenStreetMap
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-light">
+            <h5 class="mb-0 text-primary fw-bold">
+                Duplicate Information
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            @if (Model.DuplicateReviewStatus == "Confirmed")
+            {
+                <p>
+                    <span class="badge bg-success">Confirmed Duplicate</span>
+                </p>
+
+                <p>
+                    This report has been confirmed as a duplicate.
+                </p>
+
+                @if (relatedReport != null)
+                {
+                    <p class="mb-0">
+                        Original Report:
+                        <a asp-action="Details"
+                           asp-route-id="@relatedReport.Id"
+                           class="fw-bold">
+                            @relatedReport.ReportCode
+                        </a>
+                    </p>
+                }
+            }
+            else if (Model.DuplicateReviewStatus == "Pending")
+            {
+                <span class="badge bg-warning text-dark">
+                    Pending Review
+                </span>
+
+                <p class="mt-2 mb-0">
+                    This report has been flagged as a potential duplicate
+                    and is awaiting Admin review.
+                </p>
+
+                @if (relatedReport != null)
+                {
+                    <p class="mt-2 mb-0">
+                        Potential Original Report:
+                        <a asp-action="Details"
+                           asp-route-id="@relatedReport.Id"
+                           class="fw-bold">
+                            @relatedReport.ReportCode
+                        </a>
+                    </p>
+                }
+            }
+            else if (Model.DuplicateReviewStatus == "Rejected")
+            {
+                <span class="badge bg-secondary">
+                    Duplicate Suggestion Rejected
+                </span>
+
+                <p class="mt-2 mb-0">
+                    This report was reviewed and was not considered a duplicate.
+                </p>
+            }
+            else
+            {
+                <p class="mb-0">
+                    This report has no duplicate suggestions.
+                </p>
+            }
+
+            <hr />
+
+            <p class="mb-0">
+                <strong>Duplicate reports associated with this report:</strong>
+                @Model.DuplicateCount
+            </p>
+
+        </div>
+    </div>
+
+</div>

@@ -1,4 +1,4 @@
-
+using AquaDetect.Middleware;
 using AquaDetect.Data;
 using AquaDetect.Hubs;
 using Microsoft.AspNetCore.Identity;
@@ -51,6 +51,9 @@ namespace AquaDetect
             builder.Services.AddMemoryCache();
 
             var app = builder.Build();
+
+            // Custom Request Logging Middleware
+            app.UseMiddleware<RequestLoggingMiddleware>();
 
             // Create default roles
             using (var scope = app.Services.CreateScope())

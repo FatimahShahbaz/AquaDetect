@@ -8,5 +8,10 @@ namespace AquaDetect.Interfaces
         Task<IEnumerable<Report>> GetByUserIdAsync(string userId);
 
         Task<int> AddAsync(Report report);
+
+        Task<List<Report>> GetNearbyReportsAsync(
+            double latitude,
+            double longitude,
+            double radiusInMeters);
     }
 }

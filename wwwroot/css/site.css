@@ -1,31 +1,96 @@
-html {
-  font-size: 14px;
+
+/* AquaDetect - Midnight Indigo & Vanilla Bootstrap Theme */
+
+:root {
+    --bs-primary: #25264A;
+    --bs-primary-rgb: 37, 38, 74;
+    --bs-secondary: #626487;
+    --bs-secondary-rgb: 98, 100, 135;
+    --bs-light: #F5F0E4;
+    --bs-light-rgb: 245, 240, 228;
+    --bs-dark: #25264A;
+    --bs-dark-rgb: 37, 38, 74;
+    --bs-body-bg: #FFFCF5;
+    --bs-body-color: #292942;
+    --bs-border-color: #E7E1D5;
+    --bs-link-color: #393B68;
+    --bs-link-hover-color: #25264A;
 }
 
-@media (min-width: 768px) {
-  html {
+html {
     font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    position: relative;
+    min-height: 100%;
 }
 
 body {
-  margin-bottom: 60px;
+    margin-bottom: 60px;
+    background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus,
+.form-select:focus {
+    box-shadow: 0 0 0 0.2rem rgba(98, 100, 135, 0.25);
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.form-floating > .form-control-plaintext::placeholder,
+.form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder,
+.form-floating > .form-control:focus::placeholder {
+    text-align: start;
+}
+
+/* Midnight Indigo Bootstrap Buttons */
+
+.btn-primary {
+    --bs-btn-color: #F5F0E4;
+    --bs-btn-bg: #25264A;
+    --bs-btn-border-color: #25264A;
+    --bs-btn-hover-color: #F5F0E4;
+    --bs-btn-hover-bg: #393B68;
+    --bs-btn-hover-border-color: #393B68;
+    --bs-btn-active-color: #F5F0E4;
+    --bs-btn-active-bg: #393B68;
+    --bs-btn-active-border-color: #393B68;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: #25264A;
+    --bs-btn-border-color: #25264A;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #25264A;
+    --bs-btn-hover-border-color: #25264A;
+}
+
+.text-primary {
+    color: #25264A !important;
+}
+
+/* Midnight Indigo Pagination */
+
+.pagination {
+    --bs-pagination-color: #25264A;
+    --bs-pagination-bg: #FFFCF5;
+    --bs-pagination-border-color: #E7E1D5;
+    --bs-pagination-hover-color: #fff;
+    --bs-pagination-hover-bg: #393B68;
+    --bs-pagination-hover-border-color: #393B68;
+    --bs-pagination-active-color: #fff;
+    --bs-pagination-active-bg: #25264A;
+    --bs-pagination-active-border-color: #25264A;
+    --bs-pagination-disabled-color: #9998A8;
+    --bs-pagination-disabled-bg: #F5F0E4;
+    --bs-pagination-disabled-border-color: #E7E1D5;
+    --bs-pagination-focus-color: #25264A;
+    --bs-pagination-focus-bg: #F5F0E4;
+    --bs-pagination-focus-box-shadow: 0 0 0 0.2rem rgba(98, 100, 135, 0.25);
 }
