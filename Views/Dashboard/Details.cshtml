@@ -1,8 +1,15 @@
-﻿@model AquaDetect.Models.Report
+﻿
+@model AquaDetect.Models.Report
 
 @{
     ViewData["Title"] = "Report Details";
     var relatedReport = ViewBag.RelatedReport as AquaDetect.Models.Report;
+
+    var photoUrl = !string.IsNullOrWhiteSpace(Model.PhotoPath)
+        ? Url.Content(Model.PhotoPath.StartsWith("~/")
+            ? Model.PhotoPath
+            : "~/" + Model.PhotoPath.TrimStart('/'))
+        : null;
 }
 
 <div class="container py-4">
@@ -17,15 +24,13 @@
 
         @if (User.IsInRole("Admin"))
         {
-            <a asp-action="Admin"
-               class="btn btn-outline-primary">
+            <a asp-action="Admin" class="btn btn-outline-primary">
                 Back to Dashboard
             </a>
         }
         else
         {
-            <a asp-action="Reporter"
-               class="btn btn-outline-primary">
+            <a asp-action="Reporter" class="btn btn-outline-primary">
                 Back to My Reports
             </a>
         }
@@ -34,18 +39,12 @@
     <div class="card shadow-sm border-0 mb-4">
         <div class="card-header bg-primary text-light py-3">
             <div class="d-flex justify-content-between align-items-center">
-                <h5 class="mb-0 fw-bold">
-                    @Model.ReportCode
-                </h5>
-
-                <span class="badge bg-light text-dark">
-                    @Model.Status
-                </span>
+                <h5 class="mb-0 fw-bold">@Model.ReportCode</h5>
+                <span class="badge bg-light text-dark">@Model.Status</span>
             </div>
         </div>
 
         <div class="card-body p-4">
-
             <div class="row g-4">
 
                 <div class="col-md-6">
@@ -81,9 +80,9 @@
                 <div class="col-12">
                     <h6 class="text-primary fw-bold">Reported Photo</h6>
 
-                    @if (!string.IsNullOrEmpty(Model.PhotoPath))
+                    @if (photoUrl != null)
                     {
-                        <img src="@Model.PhotoPath"
+                        <img src="@photoUrl"
                              alt="Leakage report photo"
                              class="img-fluid rounded border"
                              style="max-height:400px;" />
@@ -120,9 +119,7 @@
 
     <div class="card shadow-sm border-0 mb-4">
         <div class="card-header bg-light">
-            <h5 class="mb-0 text-primary fw-bold">
-                Duplicate Information
-            </h5>
+            <h5 class="mb-0 text-primary fw-bold">Duplicate Information</h5>
         </div>
 
         <div class="card-body">
@@ -133,9 +130,7 @@
                     <span class="badge bg-success">Confirmed Duplicate</span>
                 </p>
 
-                <p>
-                    This report has been confirmed as a duplicate.
-                </p>
+                <p>This report has been confirmed as a duplicate.</p>
 
                 @if (relatedReport != null)
                 {
@@ -151,9 +146,7 @@
             }
             else if (Model.DuplicateReviewStatus == "Pending")
             {
-                <span class="badge bg-warning text-dark">
-                    Pending Review
-                </span>
+                <span class="badge bg-warning text-dark">Pending Review</span>
 
                 <p class="mt-2 mb-0">
                     This report has been flagged as a potential duplicate

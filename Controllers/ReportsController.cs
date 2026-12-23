@@ -95,9 +95,17 @@ namespace AquaDetect.Controllers
                     return View(model);
                 }
 
+                // Select upload directory
+                var uploadsRoot = _environment.IsDevelopment()
+                    ? Path.Combine(_environment.WebRootPath!, "uploads")
+                    : Path.Combine(
+                        Environment.GetEnvironmentVariable("HOME")
+                            ?? _environment.ContentRootPath,
+                        "data",
+                        "uploads");
+
                 var uploadsFolder = Path.Combine(
-                    _environment.WebRootPath,
-                    "uploads",
+                    uploadsRoot,
                     "reports");
 
                 Directory.CreateDirectory(uploadsFolder);
@@ -117,6 +125,7 @@ namespace AquaDetect.Controllers
                     await model.Photo.CopyToAsync(stream);
                 }
 
+                // Store relative URL in database
                 photoPath = "/uploads/reports/" + uniqueFileName;
             }
 
@@ -168,7 +177,7 @@ namespace AquaDetect.Controllers
             // Save new report
             await _reportRepository.AddAsync(report);
 
-            // Display appropriate confirmation message
+            // Display confirmation message
             if (closestReport != null)
             {
                 TempData["Success"] =

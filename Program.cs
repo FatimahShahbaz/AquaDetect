@@ -1,3 +1,4 @@
+
 using AquaDetect.Middleware;
 using AquaDetect.Data;
 using AquaDetect.Hubs;
@@ -5,6 +6,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using AquaDetect.Interfaces;
 using AquaDetect.Repositories;
+using Microsoft.Extensions.FileProviders;
 
 namespace AquaDetect
 {
@@ -32,7 +34,7 @@ namespace AquaDetect
             // MVC
             builder.Services.AddControllersWithViews();
 
-            // Generic and Specialized Repositories
+            // Repositories
             builder.Services.AddScoped<IReportRepository, ReportRepository>();
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
@@ -47,6 +49,7 @@ namespace AquaDetect
                 options.Cookie.HttpOnly = true;
                 options.Cookie.IsEssential = true;
             });
+
             builder.Services.AddSignalR();
             builder.Services.AddMemoryCache();
 
@@ -84,6 +87,47 @@ namespace AquaDetect
             }
 
             app.UseHttpsRedirection();
+
+            // Persistent upload directory
+            var uploadsRoot = app.Environment.IsDevelopment()
+                ? Path.Combine(app.Environment.WebRootPath!, "uploads")
+                : Path.Combine(
+                    Environment.GetEnvironmentVariable("HOME")
+                        ?? app.Environment.ContentRootPath,
+                    "data",
+                    "uploads");
+
+            Directory.CreateDirectory(uploadsRoot);
+
+            // Legacy uploads directory
+            var legacyUploadsRoot = Path.Combine(
+                app.Environment.WebRootPath!,
+                "uploads");
+
+            var uploadProviders = new List<IFileProvider>
+            {
+                new PhysicalFileProvider(uploadsRoot)
+            };
+
+            // Allow access to existing photos if they still exist
+            if (!string.Equals(
+                Path.GetFullPath(uploadsRoot),
+                Path.GetFullPath(legacyUploadsRoot),
+                StringComparison.OrdinalIgnoreCase))
+            {
+                Directory.CreateDirectory(legacyUploadsRoot);
+
+                uploadProviders.Add(
+                    new PhysicalFileProvider(legacyUploadsRoot));
+            }
+
+            // Serve uploaded photos
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                FileProvider = new CompositeFileProvider(uploadProviders),
+                RequestPath = "/uploads"
+            });
+
             app.UseRouting();
 
             // Sessions
